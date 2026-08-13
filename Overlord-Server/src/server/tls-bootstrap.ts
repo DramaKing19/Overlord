@@ -141,18 +141,10 @@ export async function prepareTlsOptions(params: TlsBootstrapParams): Promise<Tls
     const certFile = Bun.file(params.certPath);
     const keyFile = Bun.file(params.keyPath);
 
-    const tlsOptions: { cert?: string; key?: string; ca?: string } = {
-      cert: await certFile.text(),
-      key: await keyFile.text(),
-    };
-
-    if (params.caPath) {
-      const caFile = Bun.file(params.caPath);
-      if (await caFile.exists()) {
-        tlsOptions.ca = await caFile.text();
-        logger.info("[TLS] Client certificate verification enabled");
-      }
-    }
+    const tlsOptions: { cert?: string; key?: string } = {
+       cert: await Bun.file(certPath).text(),
+       key: await Bun.file(keyPath).text(),
+     };
 
     if (source === "configured" && tlsOptions.cert) {
       try {
